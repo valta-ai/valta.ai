@@ -10,6 +10,17 @@ Anyone on the team can undo a change from this file alone; nobody needs to ask H
 
 ---
 
+## 2026-12-06 — Password-protected dashboard at www.valta.ai/admin (agency clients health)
+- **Why:** one place that reads the "Valta.ai Agency Clients" sheet and shows, per client, which key items are missing, what needs checking and what is fine.
+- **Asked and approved by:** Jing, 12/6 ("build a dashboard under valta.ai/admin with password … to tell me what are missing, what are good").
+- **Change made by:** Jing (via Claude, her AI assistant).
+- **What changed:** new folder `functions/admin/` (Cloudflare Pages Function + the dashboard page) and `docs/admin-sheet-reader.gs` (Google Apps Script that reads the private sheet). No existing page, redirect, form, analytics or DNS record changed. The admin page has no Tag Manager/analytics and is marked noindex.
+- **No secrets in this public repo:** the password and the sheet connection live only in Cloudflare (contact@valta.ai → Workers & Pages → `valta-ai` → Settings → Variables and Secrets, Production): `ADMIN_PASSWORD`, `SHEET_API_URL`, `SHEET_API_TOKEN`. Until they are added, /admin shows "Not set up yet". The sheet stays private; the Apps Script runs as contact@valta.ai and only answers requests carrying the token.
+- **What it checks:** blank key items (registrar, registrar login, auto-renew, DNS provider/login, email provider/admin, repo, hosting provider/login, Google Analytics owner, phone), unclear answers ("?"), dates that passed or expire within 60 days, auto-renew not clearly on, logins tied to personal accounts (gmail etc.), and text that looks like a password written in the sheet. Section headings and client columns are read from the sheet, so new clients and rows appear automatically.
+- **Tested:** locally with `wrangler pages dev` and a stand-in for the Apps Script serving a copy of the sheet: signed-out /admin shows the sign-in page, /admin/data refuses without sign-in (401), wrong password refused (401), right password signs in, dashboard renders with no script errors at 1200px and 390px, no sideways scrolling.
+- **Rollback tag:** `pre-admin-dashboard-2026-12-06`.
+- **Undo options:** (1) Cloudflare Pages rollback to the deployment before this one; (2) delete `functions/admin/` and push; (3) reset main to the tag and push. Optionally delete the three Cloudflare variables and the Apps Script deployment.
+
 ## 2026-11-22 — Version number on the animation file links (so browsers load the new hero)
 - **Why:** browsers keep `motion.js`/`motion.css` for up to 4 hours (`cache-control: max-age=14400`), so people who visited before the hero change still saw the old slow grid.
 - **Asked and approved by:** Howard Huang, 11/22 ("you haven't deployed the new animations yet?").

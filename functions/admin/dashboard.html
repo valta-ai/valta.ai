@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Agency Clients Health · Valta.ai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: summary strip → common gaps → one card per client (expandable section-by-section audit). */
+:root{
+  --bg:#ffffff; --surface:#f7f8fa; --card:#ffffff; --fg:#141821; --muted:#5b6475; --line:#e3e7ee;
+  --accent:#1f6feb; --good:#1a7f4b; --good-soft:#e6f4ec; --warn:#9a6200; --warn-soft:#fdf3e1;
+  --bad:#b42318; --bad-soft:#fdecea; --idle:#6b7280; --idle-soft:#eef0f3;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1218; --surface:#151a22; --card:#171c25; --fg:#e8ebf1; --muted:#9aa3b2; --line:#272e3a;
+  --accent:#6ea8ff; --good:#5fd39a; --good-soft:#13291e; --warn:#f0b75a; --warn-soft:#2d230f;
+  --bad:#ff8a7a; --bad-soft:#331512; --idle:#9aa3b2; --idle-soft:#1f2530; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --surface:#151a22; --card:#171c25; --fg:#e8ebf1; --muted:#9aa3b2; --line:#272e3a;
+  --accent:#6ea8ff; --good:#5fd39a; --good-soft:#13291e; --warn:#f0b75a; --warn-soft:#2d230f;
+  --bad:#ff8a7a; --bad-soft:#331512; --idle:#9aa3b2; --idle-soft:#1f2530; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 clamp(26px,4vw,36px)/1.1 var(--display);margin:6px 0 0;text-wrap:balance}
+h2{font:600 19px/1.25 var(--display);margin:0;text-wrap:balance}
+h3{font:600 17px/1.25 var(--display);margin:0}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:500 14px var(--body);padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app{display:flex;flex-direction:column;gap:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--surface);border-radius:12px;padding:14px 16px;min-width:0}
+.tile .k{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font:600 28px/1.15 var(--display);margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .n{font-size:13px;color:var(--muted)}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:18px}
+.gaps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 20px}
+.gaps li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
+.gaps .f{min-width:0;overflow-wrap:anywhere}
+.gaps .sec{color:var(--muted);font-size:12.5px;display:block}
+.count{font:500 13px var(--mono);white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.clients{display:flex;flex-direction:column;gap:14px}
+.client{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.client.bad{box-shadow:inset 4px 0 0 var(--bad)}
+.client.warn{box-shadow:inset 4px 0 0 var(--warn)}
+.client.good{box-shadow:inset 4px 0 0 var(--good)}
+.client.idle{box-shadow:inset 4px 0 0 var(--idle)}
+.chead{padding:16px 18px 14px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.cname{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-width:0}
+.cname h3{overflow-wrap:anywhere}
+.pill{display:inline-block;font:600 12px var(--body);padding:2px 10px;border-radius:999px;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.idle{background:var(--idle-soft);color:var(--idle)}
+.meter{display:flex;align-items:center;gap:10px;min-width:180px}
+.bar{flex:1;height:8px;border-radius:999px;background:var(--idle-soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.pct{font:500 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);min-width:3.5em;text-align:right}
+.cbody{padding:0 18px 16px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.col h4{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px}
+.col.bad h4{color:var(--bad)} .col.warn h4{color:var(--warn)} .col.good h4{color:var(--good)}
+.col ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.col li{font-size:14px;overflow-wrap:anywhere}
+.col li small{display:block;color:var(--muted);font-size:12.5px}
+.none{color:var(--muted);font-size:14px}
+details.audit{border-top:1px solid var(--line)}
+details.audit>summary{cursor:pointer;list-style:none;padding:12px 22px;color:var(--accent);font-weight:500;font-size:14px}
+details.audit>summary::-webkit-details-marker{display:none}
+details.audit[open]>summary{border-bottom:1px solid var(--line)}
+.tablewrap{overflow-x:auto;padding:4px 18px 14px 22px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tr.sec td{font:600 13px var(--display);background:var(--surface);color:var(--fg)}
+td.val{overflow-wrap:anywhere;max-width:520px;white-space:pre-wrap}
+td.st{white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.good{background:var(--good)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)} .dot.idle{background:var(--idle)}
+.state{padding:28px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
+.state.err{color:var(--bad);border-color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+footer{color:var(--muted);font-size:13px}
+@media (max-width:560px){.chead{grid-template-columns:1fr}.meter{min-width:0}}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Valta.ai admin</div>
+      <h1>Agency clients health</h1>
+      <p class="sub" id="source">Reading the “Valta.ai Agency Clients” sheet…</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="refresh" type="button">Refresh</button>
+      <a class="btn" id="sheet-link" href="https://docs.google.com/spreadsheets/d/1jIC3Pi2ERZxePqBOwCmYCAj9hhFfIBgztsKOhn4kR74/edit" target="_blank" rel="noopener">Open sheet</a>
+      <a class="btn" href="/admin/logout">Sign out</a>
+    </div>
+  </header>
+
+  <div id="app"><div class="state">Loading the sheet…</div></div>
+
+  <footer>
+    <div class="legend">
+      <span><span class="dot bad"></span>Missing a key item, or something expired or risky</span>
+      <span><span class="dot warn"></span>Filled but worth checking</span>
+      <span><span class="dot good"></span>Filled and looks fine</span>
+      <span><span class="dot idle"></span>Blank, lower priority</span>
+    </div>
+    <p>The page reads the sheet live each time it loads. Fix things in the sheet, then press Refresh.</p>
+  </footer>
+</div>
+
+<script>
+// ---------- Rules ----------
+// Section headings in column A (a row is a heading only when no client has a value in it).
+const SECTION_NAMES = ["domain, dns & ssl","business email","github & repo","server & hosting","analytics&contents",
+  "analytics & contents","business phone & sms","other","important assets","business listing","social media"];
+// Fields that must be filled for every active client (matched against the row label).
+const KEY_FIELDS = [
+  [/^domain registrar$/i, "Who the domain is registered with"],
+  [/^registrar login/i, "Login for the registrar"],
+  [/^auto ?renew/i, "Domain auto-renew"],
+  [/dns.*provider|nameservers/i, "DNS provider"],
+  [/^dns login/i, "Login for DNS"],
+  [/^provider$/i, "Provider"],
+  [/^email admin$/i, "Email admin"],
+  [/^repo url$/i, "Code repository"],
+  [/^hosting provider$/i, "Hosting provider"],
+  [/^admin login info$/i, "Hosting admin login"],
+  [/google analytics/i, "Google Analytics owner"],
+  [/^phone number$/i, "Business phone number"],
+];
+const PERSONAL = /@(gmail|googlemail|yahoo|hotmail|outlook|live|icloud|qq|163)\.com\b|\bgmail\b/i;
+const OWNERISH = /login|admin|owner|access|registrar/i;
+const SECRETISH = /(password|passwd|pwd|secret|api[ _-]?key|token)\s*[:=：]|\broot\s*[:：]\s*\S{6,}|\b[a-z0-9._-]+\s*[:：]\s*(?!\/\/)(?=\S*\d)(?=\S*[a-z])\S{8,}\b/i;
+const UNCLEAR = /^[?？\s]+$|\?\s*$|^\s*(tbd|todo|unknown|not sure|n\/?a\?)\s*$/i;
+const DATE_FIELD = /renew|expir|ssl|valid|registry/i;
+const SOON_DAYS = 60;
+
+// ---------- Helpers ----------
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11};
+function datesIn(text) {
+  const out = [], t = String(text);
+  for (const m of t.matchAll(/\b(20\d\d)-(\d{1,2})-(\d{1,2})\b/g)) out.push(new Date(+m[1], m[2]-1, +m[3]));
+  for (const m of t.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/g)) out.push(new Date(+m[3], m[1]-1, +m[2]));
+  for (const m of t.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d\d)\b/gi)) out.push(new Date(+m[3], MONTHS[m[1].toLowerCase()], +m[2]));
+  return out.filter(d => !isNaN(d));
+}
+const fmtDate = d => d.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"});
+const keyName = label => (KEY_FIELDS.find(([re]) => re.test(label)) || [])[1];
+
+// ---------- Parse the sheet into clients × fields ----------
+function parse(values) {
+  const head = values[0] || [];
+  const clients = [];
+  for (let c = 1; c < head.length; c++) if (String(head[c]).trim()) clients.push({ col: c, name: String(head[c]).trim() });
+  const rows = [];
+  let section = String(head[0] || "Overview").trim();
+  for (let r = 1; r < values.length; r++) {
+    const label = String(values[r][0] || "").trim();
+    const cells = clients.map(cl => String(values[r][cl.col] ?? "").trim());
+    if (!label) continue;
+    if (cells.every(v => !v) && SECTION_NAMES.includes(norm(label))) { section = label; rows.push({ heading: label }); continue; }
+    rows.push({ section, label, cells });
+  }
+  return { clients, rows };
+}
+
+// ---------- Judge one cell ----------
+function judge(label, value, today) {
+  const key = keyName(label);
+  if (!value) return { s: key ? "bad" : "idle", note: key ? "Missing (key item)" : "Blank" };
+  if (UNCLEAR.test(value)) return { s: "warn", note: "Unclear: answer the question in this cell" };
+  if (SECRETISH.test(value)) return { s: "bad", note: "Looks like a password or key is written in the sheet. Move it to a password manager." };
+  if (DATE_FIELD.test(label)) {
+    const ds = datesIn(value);
+    for (const d of ds) {
+      const days = Math.round((d - today) / 864e5);
+      if (days < 0) return { s: "bad", note: `Date ${fmtDate(d)} has passed. Check it renewed and update the sheet.` };
+      if (days <= SOON_DAYS) return { s: "warn", note: `Expires ${fmtDate(d)} (in ${days} days)` };
+    }
+  }
+  if (/^auto ?renew/i.test(label) && !/\b(yes|y|on|auto)\b/i.test(value)) return { s: "warn", note: "Auto-renew is not clearly on" };
+  if (OWNERISH.test(label) && PERSONAL.test(value)) return { s: "warn", note: "Tied to a personal account. Prefer a business account, or add a second owner." };
+  return { s: "good", note: key ? "Key item filled" : "" };
+}
+
+function analyse({ clients, rows }) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const fields = rows.filter(r => !r.heading);
+  const result = clients.map((cl, i) => {
+    const items = fields.map(f => ({ ...f, value: f.cells[i], ...judge(f.label, f.cells[i], today) }));
+    const filled = items.filter(x => x.value).length;
+    const keyItems = items.filter(x => keyName(x.label));
+    const keyFilled = keyItems.filter(x => x.value).length;
+    const bad = items.filter(x => x.s === "bad"), warn = items.filter(x => x.s === "warn");
+    const good = items.filter(x => x.s === "good");
+    const pct = fields.length ? Math.round(filled / fields.length * 100) : 0;
+    let status;
+    if (filled <= 2) status = ["idle", "Not started"];
+    else if (bad.length) status = ["bad", "Needs attention"];
+    else if (warn.length) status = ["warn", "Check a few things"];
+    else status = ["good", "In good shape"];
+    return { ...cl, items, filled, pct, keyItems, keyFilled, bad, warn, good, status };
+  });
+  // Fields blank for the most active clients
+  const active = result.filter(c => c.status[0] !== "idle");
+  const gaps = fields.map((f, idx) => ({ f, missing: active.filter(c => !c.items[idx].value).map(c => c.name) }))
+    .filter(g => g.missing.length && active.length)
+    .sort((a, b) => (keyName(b.f.label) ? 1 : 0) - (keyName(a.f.label) ? 1 : 0) || b.missing.length - a.missing.length);
+  return { result, gaps, active, fields };
+}
+
+// ---------- Render ----------
+function render(data) {
+  const parsed = parse(data.values);
+  if (!parsed.clients.length) { app.innerHTML = `<div class="state err">No client names found in row 1 of the sheet.</div>`; return; }
+  const { result, gaps, active, fields } = analyse(parsed);
+  const keyMissing = active.reduce((n, c) => n + c.bad.filter(x => !x.value).length, 0);
+  const risks = result.reduce((n, c) => n + c.bad.filter(x => x.value).length + c.warn.length, 0);
+  const avg = active.length ? Math.round(active.reduce((n, c) => n + c.pct, 0) / active.length) : 0;
+  const readAt = data.readAt ? new Date(data.readAt) : new Date();
+  document.getElementById("source").textContent =
+    `${data.title || "Business Digital Infrastructure"} → ${data.sheet || "Valta.ai Agency Clients"} · ${result.length} clients, ${fields.length} items each · read ${readAt.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`;
+  if (data.url) document.getElementById("sheet-link").href = data.url;
+
+  const showNote = x => x.note && x.s !== "good" && x.s !== "idle" && !(x.s === "bad" && !x.value);
+  const li = x => `<li>${esc(x.label)}<small>${esc(x.section)}${showNote(x) ? " · " + esc(x.note) : ""}</small></li>`;
+  const list = (arr, empty) => arr.length ? `<ul>${arr.map(li).join("")}</ul>` : `<p class="none">${empty}</p>`;
+
+  const ORDER = { bad: 0, warn: 1, good: 2, idle: 3 };
+  const cards = result.slice().sort((a, b) => ORDER[a.status[0]] - ORDER[b.status[0]] || b.pct - a.pct).map(c => {
+    const missingKey = c.bad.filter(x => !x.value);
+    const risky = c.bad.filter(x => x.value).concat(c.warn);
+    const goodKeys = c.good.filter(x => keyName(x.label));
+    let rowsHtml = "", lastSec = null;
+    for (const x of c.items) {
+      if (x.section !== lastSec) { rowsHtml += `<tr class="sec"><td colspan="3">${esc(x.section)}</td></tr>`; lastSec = x.section; }
+      const label = { good: "Good", warn: "Check", bad: x.value ? "Risk" : "Missing", idle: "Blank" }[x.s];
+      rowsHtml += `<tr><td>${esc(x.label)}${keyName(x.label) ? ' <span class="pill idle" title="Key item">key</span>' : ""}</td>
+        <td class="val">${x.value ? esc(x.value) : '<span class="none">—</span>'}</td>
+        <td class="st"><span class="dot ${x.s}"></span>${label}${x.note && x.s !== "good" && x.s !== "idle" ? `<br><small class="none">${esc(x.note)}</small>` : ""}</td></tr>`;
+    }
+    const body = c.status[0] === "idle"
+      ? `<div class="cbody"><p class="none">Only the domain name is in the sheet. Start with the key items: registrar, DNS, hosting, email and analytics.</p></div>`
+      : `<div class="cbody">
+          <div class="col bad"><h4>Missing key items (${missingKey.length})</h4>${list(missingKey, "None. All key items are filled.")}</div>
+          <div class="col warn"><h4>Check (${risky.length})</h4>${list(risky, "Nothing flagged.")}</div>
+          <div class="col good"><h4>Good (${c.good.length})</h4>${goodKeys.length ? `<ul>${goodKeys.map(x => `<li>${esc(x.label)}<small>${esc(x.section)}</small></li>`).join("")}</ul><small class="none">${c.good.length - goodKeys.length > 0 ? `+ ${c.good.length - goodKeys.length} other filled items` : ""}</small>` : `<p class="none">${c.good.length} filled items, no key items yet.</p>`}</div>
+        </div>`;
+    return `<article class="client ${c.status[0]}">
+      <div class="chead">
+        <div class="cname"><h3>${esc(c.name)}</h3><span class="pill ${c.status[0]}">${c.status[1]}</span>
+          <span class="count">${c.keyFilled}/${c.keyItems.length} key items</span></div>
+        <div class="meter" title="${c.filled} of ${c.items.length} items filled"><div class="bar"><i style="width:${c.pct}%"></i></div><span class="pct">${c.pct}%</span></div>
+      </div>
+      ${body}
+      <details class="audit"><summary>See every item for ${esc(c.name)}</summary>
+        <div class="tablewrap"><table><thead><tr><th>Item</th><th>Value in sheet</th><th>Status</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+      </details>
+    </article>`;
+  }).join("");
+
+  const gapList = gaps.slice(0, 12).map(g => `<li><span class="f">${esc(g.f.label)}${keyName(g.f.label) ? ' <span class="pill bad">key</span>' : ""}<span class="sec">${esc(g.f.section)} · missing for ${esc(g.missing.join(", "))}</span></span><span class="count">${g.missing.length}/${active.length}</span></li>`).join("");
+
+  app.innerHTML = `
+    <section class="tiles" aria-label="Summary">
+      <div class="tile"><div class="k">Clients</div><div class="v">${result.length}</div><div class="n">${active.length} set up, ${result.length - active.length} not started</div></div>
+      <div class="tile"><div class="k">Average filled</div><div class="v">${avg}%</div><div class="n">across clients that are set up</div></div>
+      <div class="tile"><div class="k">Missing key items</div><div class="v" style="color:${keyMissing ? "var(--bad)" : "var(--good)"}">${keyMissing}</div><div class="n">registrar, DNS, hosting, email…</div></div>
+      <div class="tile"><div class="k">Things to check</div><div class="v" style="color:${risks ? "var(--warn)" : "var(--good)"}">${risks}</div><div class="n">expiring, unclear, personal accounts</div></div>
+    </section>
+    <section class="panel" aria-labelledby="gaps-h">
+      <h2 id="gaps-h">Most common gaps</h2>
+      <p class="sub">Items that are blank for the clients already set up. Key items first.</p>
+      ${gapList ? `<ul class="gaps">${gapList}</ul>` : `<p class="none">No gaps. Every item is filled for every client that is set up.</p>`}
+    </section>
+    <section class="clients" aria-label="Clients">${cards}</section>`;
+}
+
+const app = document.getElementById("app");
+async function load() {
+  const btn = document.getElementById("refresh");
+  btn.disabled = true; btn.textContent = "Refreshing…";
+  try {
+    const r = await fetch("/admin/data", { cache: "no-store", credentials: "same-origin" });
+    const data = await r.json().catch(() => ({ error: "The server returned something unexpected." }));
+    if (!r.ok || data.error) throw new Error(data.error || "Could not read the sheet.");
+    render(data);
+  } catch (e) {
+    app.innerHTML = `<div class="state err">${esc(e.message)}</div>`;
+  } finally { btn.disabled = false; btn.textContent = "Refresh"; }
+}
+document.getElementById("refresh").addEventListener("click", load);
+load();
+</script>
+</body>
+</html>
